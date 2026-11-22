@@ -1,0 +1,51 @@
+/* Mobile first: navbar on top, then the map, then the list */
+.app {
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+}
+
+.content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.map-area {
+    height: 45%;
+}
+
+.list-area {
+    flex: 1;
+    overflow-y: auto;
+}
+
+/* Bigger screens: list on the left, map on the right */
+@media (min-width: 768px) {
+    .content {
+        flex-direction: row-reverse;
+    }
+
+    .map-area {
+        flex: 1;
+        height: auto;
+    }
+
+    .list-area {
+        flex: 0 0 340px;
+        border-right: 1px solid #ddd;
+    }
+}
+
+/* Map markers */
+.pin {
+    background: #0d6efd;
+    border: 3px solid white;
+    border-radius: 50%;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+
+.pin-selected {
+    background: #dc3545;
+}
