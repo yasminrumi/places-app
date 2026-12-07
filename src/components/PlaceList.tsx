@@ -1,5 +1,6 @@
 import { Button, ListGroup } from 'react-bootstrap';
 import type { Place, User } from '../types';
+import { translations, type Language } from '../translations';
 
 type PlaceListProps = {
     places: Place[];
@@ -8,6 +9,7 @@ type PlaceListProps = {
     onSelect: (id: number) => void;
     onEdit: (place: Place) => void;
     onDelete: (place: Place) => void;
+    language: Language;
 };
 
 const PlaceList = ({
@@ -17,9 +19,12 @@ const PlaceList = ({
     onSelect,
     onEdit,
     onDelete,
+    language,
 }: PlaceListProps) => {
+    const t = translations[language];
+
     if (places.length === 0) {
-        return <p className="p-3 text-secondary">No places yet.</p>;
+        return <p className="p-3 text-secondary">{t.noPlaces}</p>;
     }
 
     return (
@@ -28,16 +33,19 @@ const PlaceList = ({
                 <ListGroup.Item
                     key={p.ID}
                     id={'place-' + p.ID}
-                    action
-                    as="div"
-                    role="button"
                     active={p.ID === selectedId}
-                    onClick={() => onSelect(p.ID)}
                 >
-                    <div className="fw-semibold">{p.Name}</div>
-                    <small>
-                        {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
-                    </small>
+                    <button
+                        type="button"
+                        className="w-100 text-start border-0 p-0 bg-transparent text-reset"
+                        aria-pressed={p.ID === selectedId}
+                        onClick={() => onSelect(p.ID)}
+                    >
+                        <div className="fw-semibold">{p.Name}</div>
+                        <small>
+                            {p.Latitude.toFixed(4)}, {p.Longitude.toFixed(4)}
+                        </small>
+                    </button>
 
                     {/* only the owner can edit / delete */}
                     {user?.ID === p.UserID && (
@@ -45,22 +53,16 @@ const PlaceList = ({
                             <Button
                                 size="sm"
                                 variant="light"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onEdit(p);
-                                }}
+                                onClick={() => onEdit(p)}
                             >
-                                Edit
+                                {t.edit}
                             </Button>
                             <Button
                                 size="sm"
                                 variant="danger"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    onDelete(p);
-                                }}
+                                onClick={() => onDelete(p)}
                             >
-                                Delete
+                                {t.delete}
                             </Button>
                         </div>
                     )}

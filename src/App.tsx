@@ -6,9 +6,20 @@ import LoginForm from './components/LoginForm';
 import PlaceForm from './components/PlaceForm';
 import * as api from './api';
 import type { Place, PlaceInput, User } from './types';
+import { translations } from './translations';
+import type { Language } from './translations';
 
 // When the form is open: its title, starting values and (when editing) the place id
 type FormState = { title: string; initial: PlaceInput; placeId?: number };
+
+type Theme = 'light' | 'dark' | 'green';
+
+const getInitialTheme = (): Theme => {
+    const saved = localStorage.getItem('theme');
+    return saved === 'light' || saved === 'dark' || saved === 'green'
+        ? saved
+        : 'light';
+};
 
 const App = () => {
     const [places, setPlaces] = useState<Place[]>([]);
@@ -17,24 +28,42 @@ const App = () => {
     const [showLogin, setShowLogin] = useState(false);
     const [form, setForm] = useState<FormState | null>(null);
     const [message, setMessage] = useState('');
+    const [theme, setTheme] = useState<Theme>(getInitialTheme);
+    const [language, setLanguage] = useState<Language>(() => {
+        const saved = localStorage.getItem('language');
+        return saved === 'de' || saved === 'en' || saved === 'el' ? saved : 'de';
+    });
 
+    const t = translations[language];
+
+    useEffect(() => {
+        localStorage.setItem('language', language);
+        document.documentElement.setAttribute('lang', language);
+    }, [language]);
+
+    useEffect(() => {
+        document.documentElement.setAttribute('data-bs-theme', theme);
+        localStorage.setItem('theme', theme);
+    }, [theme]);
+
+    
     useEffect(() => {
         const getAllPlaces = async () => {
             try {
                 setPlaces(await api.getPlaces());
             } catch {
-                setMessage('Could not load places. Is the server running?');
+                setMessage(t.loadError);
             }
         };
         getAllPlaces();
-    }, []);
+    }, [t.loadError]);
 
     // ---------- login ----------
     const handleLogin = (loggedIn: User) => {
         api.saveUser(loggedIn); // the token is stored in local storage
         setUser(loggedIn);
         setShowLogin(false);
-        setMessage('Welcome, ' + loggedIn.Name + '!');
+        setMessage(t.welcome(loggedIn.Name));
     };
 
     const logout = () => {
@@ -48,7 +77,7 @@ const App = () => {
             logout();
             setForm(null);
             setShowLogin(true);
-            setMessage('Your login has expired. Please log in again.');
+            setMessage(t.loginExpired);
             return true;
         }
         return false;
@@ -69,13 +98,13 @@ const App = () => {
             return;
         }
         setForm({
-            title: 'Add a new place',
+            title: t.addPlace,
             initial: { Name: '', Latitude: lat, Longitude: lng },
         });
     };
 
     const openEditForm = (place: Place) => {
-        setForm({ title: 'Edit place', initial: place, placeId: place.ID });
+        setForm({ title: t.editPlace, initial: place, placeId: place.ID });
     };
 
     const savePlace = async (input: PlaceInput) => {
@@ -83,16 +112,18 @@ const App = () => {
             return;
         }
         try {
-            if (form.placeId) {
+            if (form.placeId !== undefined) {
                 const edited = await api.editPlace(form.placeId, input, user);
-                setPlaces(places.map((p) => (p.ID === edited.ID ? edited : p)));
+                setPlaces((current) =>
+                    current.map((p) => (p.ID === edited.ID ? edited : p)),
+                );
                 setSelectedId(edited.ID);
-                setMessage('Place updated.');
+                setMessage(t.placeUpdated);
             } else {
                 const added = await api.addPlace(input, user);
-                setPlaces([...places, added]);
+                setPlaces((current) => [...current, added]);
                 setSelectedId(added.ID);
-                setMessage('Place added.');
+                setMessage(t.placeAdded);
             }
             setForm(null);
         } catch (err) {
@@ -103,14 +134,14 @@ const App = () => {
     };
 
     const removePlace = async (place: Place) => {
-        if (!user || !window.confirm('Delete "' + place.Name + '"?')) {
+        if (!user || !window.confirm(t.deleteConfirm(place.Name))) {
             return;
         }
         try {
             await api.deletePlace(place.ID, user);
-            setPlaces(places.filter((p) => p.ID !== place.ID));
+            setPlaces((current) => current.filter((p) => p.ID !== place.ID));
             setSelectedId(null);
-            setMessage('Place deleted.');
+            setMessage(t.placeDeleted);
         } catch (err) {
             if (!isLoginExpired(err)) {
                 setMessage((err as Error).message);
@@ -127,16 +158,36 @@ const App = () => {
 
     return (
         <div className="app">
-            <Navbar bg="dark" data-bs-theme="dark">
+            <Navbar className="app-navbar">
                 <Container fluid>
-                    <Navbar.Brand>📍 Places</Navbar.Brand>
+                    <Navbar.Brand>{t.appTitle}</Navbar.Brand>
+                    <select
+                        aria-label="Sprache auswählen"
+                        className="form-select form-select-sm w-auto"
+                        value={language}
+                        onChange={(event) => setLanguage(event.target.value as Language)}
+                    >
+                        <option value="de">Deutsch</option>
+                        <option value="en">English</option>
+                        <option value="el">Ελληνικά</option>
+                    </select>
                     <div className="d-flex align-items-center gap-2">
+                        <select
+                            aria-label="Theme auswählen"
+                            className="form-select form-select-sm w-auto"
+                            value={theme}
+                            onChange={(event) => setTheme(event.target.value as Theme)}
+                        >
+                            <option value="light">{t.themeLight}</option>
+                            <option value="dark">{t.themeDark}</option>
+                            <option value="green">{t.themeGreen}</option>
+                        </select>
                         <Button
                             size="sm"
                             variant="success"
                             onClick={() => openAddForm()}
                         >
-                            + Add
+                            {t.add}
                         </Button>
                         {user ? (
                             <>
@@ -148,7 +199,7 @@ const App = () => {
                                     variant="outline-light"
                                     onClick={logout}
                                 >
-                                    Logout
+                                    {t.logout}
                                 </Button>
                             </>
                         ) : (
@@ -157,7 +208,7 @@ const App = () => {
                                 variant="outline-light"
                                 onClick={() => setShowLogin(true)}
                             >
-                                Login
+                                {t.login}
                             </Button>
                         )}
                     </div>
@@ -191,6 +242,7 @@ const App = () => {
                         onSelect={selectPlace}
                         onEdit={openEditForm}
                         onDelete={removePlace}
+                        language={language}
                     />
                 </section>
             </main>
@@ -199,6 +251,7 @@ const App = () => {
                 <LoginForm
                     onLogin={handleLogin}
                     onClose={() => setShowLogin(false)}
+                    language={language}
                 />
             )}
             {form && (
@@ -207,6 +260,7 @@ const App = () => {
                     initial={form.initial}
                     onSave={savePlace}
                     onClose={() => setForm(null)}
+                    language={language}
                 />
             )}
         </div>
