@@ -162,7 +162,7 @@ const App = () => {
                 <Container fluid>
                     <Navbar.Brand>{t.appTitle}</Navbar.Brand>
                     <select
-                        aria-label="Sprache auswählen"
+                        aria-label="Select language"
                         className="form-select form-select-sm w-auto"
                         value={language}
                         onChange={(event) => setLanguage(event.target.value as Language)}
