@@ -70,3 +70,24 @@ html[data-bs-theme='green'] {
 .app-navbar .navbar-text {
     color: var(--bs-emphasis-color);
 }
+    html[data-bs-theme='pink'] {
+        color-scheme: light;
+        --bs-body-bg: #ffe3ef;
+        --bs-body-color: #4a1d33;
+        --bs-emphasis-color: #3a1027;
+        --bs-tertiary-bg: #d63384;
+        --bs-border-color: #ffffff;
+        --bs-primary: #d63384;
+        --bs-primary-rgb: 214, 51, 132;
+    }
+    
+    html[data-bs-theme='gray'] {
+        color-scheme: light;
+        --bs-body-bg: #e9ecef;
+        --bs-body-color: #212529;
+        --bs-emphasis-color: #212529;
+        --bs-tertiary-bg: #6c757d;
+        --bs-border-color: #ffffff;
+        --bs-primary: #495057;
+        --bs-primary-rgb: 73, 80, 87;
+    }

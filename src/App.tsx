@@ -12,11 +12,11 @@ import type { Language } from './translations';
 // When the form is open: its title, starting values and (when editing) the place id
 type FormState = { title: string; initial: PlaceInput; placeId?: number };
 
-type Theme = 'light' | 'dark' | 'green';
+type Theme = 'light' | 'dark' | 'green'| 'pink' | 'gray';
 
 const getInitialTheme = (): Theme => {
     const saved = localStorage.getItem('theme');
-    return saved === 'light' || saved === 'dark' || saved === 'green'
+    return saved === 'light' || saved === 'dark' || saved === 'green'||saved === 'pink' || saved === 'gray'
         ? saved
         : 'light';
 };
@@ -31,7 +31,7 @@ const App = () => {
     const [theme, setTheme] = useState<Theme>(getInitialTheme);
     const [language, setLanguage] = useState<Language>(() => {
         const saved = localStorage.getItem('language');
-        return saved === 'de' || saved === 'en' || saved === 'el' ? saved : 'de';
+        return saved === 'de' || saved === 'en' || saved === 'el' || saved === 'fi' || saved === 'bn' ? saved : 'de';
     });
 
     const t = translations[language];
@@ -170,6 +170,8 @@ const App = () => {
                         <option value="de">Deutsch</option>
                         <option value="en">English</option>
                         <option value="el">Ελληνικά</option>
+                        <option value="fi">Suomea</option>
+                        <option value="bn">bangla</option>
                     </select>
                     <div className="d-flex align-items-center gap-2">
                         <select
@@ -181,6 +183,8 @@ const App = () => {
                             <option value="light">{t.themeLight}</option>
                             <option value="dark">{t.themeDark}</option>
                             <option value="green">{t.themeGreen}</option>
+                            <option value="pink">{t.themePink}</option>
+                            <option value="gray">{t.themeGray}</option>     
                         </select>
                         <Button
                             size="sm"
@@ -196,7 +200,7 @@ const App = () => {
                                 </Navbar.Text>
                                 <Button
                                     size="sm"
-                                    variant="outline-light"
+                                    variant={theme === 'light' ? 'outline-dark' : 'outline-light'}
                                     onClick={logout}
                                 >
                                     {t.logout}
@@ -205,7 +209,7 @@ const App = () => {
                         ) : (
                             <Button
                                 size="sm"
-                                variant="outline-light"
+                                variant={theme === 'light' ? 'outline-dark' : 'outline-light'}
                                 onClick={() => setShowLogin(true)}
                             >
                                 {t.login}
