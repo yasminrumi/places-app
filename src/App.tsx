@@ -31,7 +31,7 @@ const App = () => {
     const [theme, setTheme] = useState<Theme>(getInitialTheme);
     const [language, setLanguage] = useState<Language>(() => {
         const saved = localStorage.getItem('language');
-        return saved === 'de' || saved === 'en' || saved === 'el' ? saved : 'de';
+        return saved === 'de' || saved === 'en' || saved === 'el' || saved === 'fi' || saved === 'bn' ? saved : 'de';
     });
 
     const t = translations[language];
@@ -170,6 +170,8 @@ const App = () => {
                         <option value="de">Deutsch</option>
                         <option value="en">English</option>
                         <option value="el">Ελληνικά</option>
+                        <option value="fi">Suomea</option>
+                        <option value="bn">bangla</option>
                     </select>
                     <div className="d-flex align-items-center gap-2">
                         <select
