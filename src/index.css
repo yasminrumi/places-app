@@ -49,3 +49,24 @@
 .pin-selected {
     background: #dc3545;
 }
+
+
+html[data-bs-theme='green'] {
+    color-scheme: light;
+    --bs-body-bg: #99f1af;
+    --bs-body-color: #20392c;
+    --bs-emphasis-color: #12291b;
+    --bs-tertiary-bg: #2a6f3c;
+    --bs-border-color: #ffffff;
+    --bs-primary: #26734d;
+    --bs-primary-rgb: 38, 115, 77;
+}
+
+.app-navbar {
+    background-color: var(--bs-tertiary-bg);
+}
+
+.app-navbar .navbar-brand,
+.app-navbar .navbar-text {
+    color: var(--bs-emphasis-color);
+}

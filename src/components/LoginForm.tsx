@@ -3,17 +3,20 @@ import type { FormEvent } from 'react';
 import { Alert, Button, Form, Modal } from 'react-bootstrap';
 import * as api from '../api';
 import type { User } from '../types';
+import { translations, type Language } from '../translations';
 
 type LoginFormProps = {
     onLogin: (user: User) => void;
     onClose: () => void;
+    language: Language;
 };
 
-const LoginForm = ({ onLogin, onClose }: LoginFormProps) => {
+const LoginForm = ({ onLogin, onClose, language }: LoginFormProps) => {
     const [isRegister, setIsRegister] = useState(false);
     const [name, setName] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const t = translations[language];
 
     const handleSubmit = async (e: FormEvent) => {
         e.preventDefault();
@@ -32,13 +35,13 @@ const LoginForm = ({ onLogin, onClose }: LoginFormProps) => {
             <Form onSubmit={handleSubmit}>
                 <Modal.Header closeButton>
                     <Modal.Title>
-                        {isRegister ? 'Register' : 'Login'}
+                        {isRegister ? t.register : t.login}
                     </Modal.Title>
                 </Modal.Header>
                 <Modal.Body>
                     {error && <Alert variant="danger">{error}</Alert>}
                     <Form.Group className="mb-3" controlId="name">
-                        <Form.Label>Username</Form.Label>
+                        <Form.Label>{t.username}</Form.Label>
                         <Form.Control
                             value={name}
                             onChange={(e) => setName(e.target.value)}
@@ -47,7 +50,7 @@ const LoginForm = ({ onLogin, onClose }: LoginFormProps) => {
                         />
                     </Form.Group>
                     <Form.Group className="mb-3" controlId="password">
-                        <Form.Label>Password</Form.Label>
+                        <Form.Label>{t.password}</Form.Label>
                         <Form.Control
                             type="password"
                             value={password}
@@ -61,16 +64,16 @@ const LoginForm = ({ onLogin, onClose }: LoginFormProps) => {
                         onClick={() => setIsRegister(!isRegister)}
                     >
                         {isRegister
-                            ? 'Already have an account? Log in'
-                            : 'No account? Register'}
+                            ? t.accountExists
+                            : t.noAccount}
                     </Button>
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onClose}>
-                        Cancel
+                        {t.cancel}
                     </Button>
                     <Button type="submit">
-                        {isRegister ? 'Register' : 'Login'}
+                        {isRegister ? t.register : t.login}
                     </Button>
                 </Modal.Footer>
             </Form>

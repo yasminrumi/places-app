@@ -2,26 +2,34 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Alert, Button, Col, Form, Modal, Row } from 'react-bootstrap';
 import type { PlaceInput } from '../types';
+import { translations, type Language } from '../translations';
 
 type PlaceFormProps = {
     title: string;
     initial: PlaceInput;
     onSave: (place: PlaceInput) => Promise<void>;
     onClose: () => void;
+    language: Language;
 };
 
 // Used both for adding a new place and editing an existing one
-const PlaceForm = ({ title, initial, onSave, onClose }: PlaceFormProps) => {
+const PlaceForm = ({ title, initial, onSave, onClose, language }: PlaceFormProps) => {
     const [name, setName] = useState(initial.Name);
     const [lat, setLat] = useState(String(initial.Latitude));
     const [lng, setLng] = useState(String(initial.Longitude));
     const [error, setError] = useState('');
+    const t = translations[language];
 
-    const handleSubmit = async (e: FormEvent) => {
-        e.preventDefault();
+    const handleSubmit = async (event: FormEvent) => {
+        event.preventDefault();
+        const trimmedName = name.trim();
+        if (!trimmedName) {
+            setError(t.enterName);
+            return;
+        }
         try {
             await onSave({
-                Name: name.trim(),
+                Name: trimmedName,
                 Latitude: Number(lat),
                 Longitude: Number(lng),
             });
@@ -39,10 +47,10 @@ const PlaceForm = ({ title, initial, onSave, onClose }: PlaceFormProps) => {
                 <Modal.Body>
                     {error && <Alert variant="danger">{error}</Alert>}
                     <Form.Group className="mb-3" controlId="placeName">
-                        <Form.Label>Name</Form.Label>
+                        <Form.Label>{t.name}</Form.Label>
                         <Form.Control
                             value={name}
-                            onChange={(e) => setName(e.target.value)}
+                            onChange={(event) => setName(event.target.value)}
                             required
                             autoFocus
                         />
@@ -50,43 +58,42 @@ const PlaceForm = ({ title, initial, onSave, onClose }: PlaceFormProps) => {
                     <Row>
                         <Col>
                             <Form.Group controlId="latitude">
-                                <Form.Label>Latitude</Form.Label>
+                                <Form.Label>{t.latitude}</Form.Label>
                                 <Form.Control
                                     type="number"
                                     step="any"
                                     min={-90}
                                     max={90}
                                     value={lat}
-                                    onChange={(e) => setLat(e.target.value)}
+                                    onChange={(event) => setLat(event.target.value)}
                                     required
                                 />
                             </Form.Group>
                         </Col>
                         <Col>
                             <Form.Group controlId="longitude">
-                                <Form.Label>Longitude</Form.Label>
+                                <Form.Label>{t.longitude}</Form.Label>
                                 <Form.Control
                                     type="number"
                                     step="any"
                                     min={-180}
                                     max={180}
                                     value={lng}
-                                    onChange={(e) => setLng(e.target.value)}
+                                    onChange={(event) => setLng(event.target.value)}
                                     required
                                 />
                             </Form.Group>
                         </Col>
                     </Row>
                     <Form.Text>
-                        Tip: you can also click on the map to choose the
-                        location.
+                        {t.locationTip}
                     </Form.Text>
                 </Modal.Body>
                 <Modal.Footer>
                     <Button variant="secondary" onClick={onClose}>
-                        Cancel
+                        {t.cancel}
                     </Button>
-                    <Button type="submit">Save</Button>
+                    <Button type="submit">{t.save}</Button>
                 </Modal.Footer>
             </Form>
         </Modal>
