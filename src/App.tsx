@@ -170,7 +170,7 @@ const App = () => {
                         <option value="de">Deutsch</option>
                         <option value="en">English</option>
                         <option value="el">Ελληνικά</option>
-                        <option value="fi">Suomea</option>
+                        <option value="fi">Suomi</option>
                         <option value="bn">bangla</option>
                     </select>
                     <div className="d-flex align-items-center gap-2">
