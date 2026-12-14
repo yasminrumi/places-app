@@ -16,6 +16,7 @@ type PlacesMapProps = {
     selectedId: number | null;
     onSelect: (id: number) => void;
     onMapClick: (lat: number, lng: number) => void;
+    onVisiblePlacesChange: (places: Place[]) => void;
 };
 
 // Marker icons made with CSS (see index.css). The selected one is red.
@@ -51,11 +52,49 @@ const ClickHandler = ({
     return null;
 };
 
+const VisiblePlacesReporter = ({
+    places,
+    onVisiblePlacesChange,
+}: {
+    places: Place[];
+    onVisiblePlacesChange: (places: Place[]) => void;
+}) => {
+    const map = useMap();
+
+    useEffect(() => {
+        const updateVisiblePlaces = () => {
+            const bounds = map.getBounds();
+
+            const visiblePlaces = places.filter(
+                (p) =>
+                    p.Latitude >= bounds.getSouth() &&
+                    p.Latitude <= bounds.getNorth() &&
+                    p.Longitude >= bounds.getWest() &&
+                    p.Longitude <= bounds.getEast(),
+            );
+
+            onVisiblePlacesChange(visiblePlaces);
+        };
+
+        updateVisiblePlaces();
+        map.on('moveend', updateVisiblePlaces);
+        map.on('zoomend', updateVisiblePlaces);
+
+        return () => {
+            map.off('moveend', updateVisiblePlaces);
+            map.off('zoomend', updateVisiblePlaces);
+        };
+    }, [map, places, onVisiblePlacesChange]);
+
+    return null;
+};
+
 const PlacesMap = ({
     places,
     selectedId,
     onSelect,
     onMapClick,
+    onVisiblePlacesChange,
 }: PlacesMapProps) => {
     const selectedPlace = places.find((p) => p.ID === selectedId);
 
@@ -67,6 +106,10 @@ const PlacesMap = ({
             />
             <FlyToPlace place={selectedPlace} />
             <ClickHandler onMapClick={onMapClick} />
+            <VisiblePlacesReporter
+                places={places}
+                onVisiblePlacesChange={onVisiblePlacesChange}
+            />
             <MarkerClusterGroup>
                 {places.map((p) => (
                     <Marker

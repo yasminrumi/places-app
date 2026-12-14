@@ -23,6 +23,7 @@ const getInitialTheme = (): Theme => {
 
 const App = () => {
     const [places, setPlaces] = useState<Place[]>([]);
+    const [visiblePlaces, setVisiblePlaces] = useState<Place[]>([]);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [user, setUser] = useState<User | null>(api.loadUser); // logged in user from local storage
     const [showLogin, setShowLogin] = useState(false);
@@ -36,7 +37,7 @@ const App = () => {
     });
 
     const t = translations[language];
-    const shownPlaces = places.filter((p) =>
+    const shownPlaces = visiblePlaces.filter((p) =>
         p.Name.toLowerCase().includes(search.toLowerCase()),
     ); 
 
@@ -230,6 +231,7 @@ const App = () => {
                         selectedId={selectedId}
                         onSelect={selectPlace}
                         onMapClick={handleMapClick}
+                        onVisiblePlacesChange={setVisiblePlaces}
                     />
                 </section>
                 <section className="list-area">
