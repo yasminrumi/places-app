@@ -8,6 +8,7 @@ import * as api from './api';
 import type { Place, PlaceInput, User } from './types';
 import { translations } from './translations';
 import type { Language } from './translations';
+import type { LatLngBounds } from 'leaflet';
 
 // When the form is open: its title, starting values and (when editing) the place id
 type FormState = { title: string; initial: PlaceInput; placeId?: number };
@@ -29,6 +30,7 @@ const App = () => {
     const [form, setForm] = useState<FormState | null>(null);
     const [message, setMessage] = useState('');
     const [search, setSearch] = useState('');
+    const [bounds, setBounds] = useState<LatLngBounds | null>(null);
     const [theme, setTheme] = useState<Theme>(getInitialTheme);
     const [language, setLanguage] = useState<Language>(() => {
         const saved = localStorage.getItem('language');
@@ -39,6 +41,9 @@ const App = () => {
     const shownPlaces = places.filter((p) =>
         p.Name.toLowerCase().includes(search.toLowerCase()),
     ); 
+    const listPlaces = shownPlaces.filter(
+        (p) => !bounds || bounds.contains([p.Latitude, p.Longitude]),
+    );
 
     useEffect(() => {
         localStorage.setItem('language', language);
@@ -230,6 +235,7 @@ const App = () => {
                         selectedId={selectedId}
                         onSelect={selectPlace}
                         onMapClick={handleMapClick}
+                        onBoundsChange={setBounds}   
                     />
                 </section>
                 <section className="list-area">
@@ -249,8 +255,11 @@ const App = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                     />
+                    <div className="mx-2 small text-muted">
+                        📍 {listPlaces.length} / {places.length}
+                    </div>
                     <PlaceList
-                        places={shownPlaces}
+                        places={listPlaces}
                         selectedId={selectedId}
                         user={user}
                         onSelect={selectPlace}
