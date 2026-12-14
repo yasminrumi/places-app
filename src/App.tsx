@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Alert, Button, Container, Navbar } from 'react-bootstrap';
+import { Alert, Button, Container, Form, Navbar } from 'react-bootstrap';
 import PlaceList from './components/PlaceList';
 import PlacesMap from './components/PlacesMap';
 import LoginForm from './components/LoginForm';
@@ -28,6 +28,7 @@ const App = () => {
     const [showLogin, setShowLogin] = useState(false);
     const [form, setForm] = useState<FormState | null>(null);
     const [message, setMessage] = useState('');
+    const [search, setSearch] = useState('');
     const [theme, setTheme] = useState<Theme>(getInitialTheme);
     const [language, setLanguage] = useState<Language>(() => {
         const saved = localStorage.getItem('language');
@@ -35,6 +36,9 @@ const App = () => {
     });
 
     const t = translations[language];
+    const shownPlaces = places.filter((p) =>
+        p.Name.toLowerCase().includes(search.toLowerCase()),
+    ); 
 
     useEffect(() => {
         localStorage.setItem('language', language);
@@ -239,8 +243,14 @@ const App = () => {
                             {message}
                         </Alert>
                     )}
+                    <Form.Control
+                        className="m-2 w-auto"
+                        placeholder={t.searchPlaceholder}
+                        value={search}
+                        onChange={(e) => setSearch(e.target.value)}
+                    />
                     <PlaceList
-                        places={places}
+                        places={shownPlaces}
                         selectedId={selectedId}
                         user={user}
                         onSelect={selectPlace}
