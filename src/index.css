@@ -84,10 +84,10 @@ html[data-bs-theme='green'] {
     html[data-bs-theme='gray'] {
         color-scheme: light;
         --bs-body-bg: #e9ecef;
-        --bs-body-color: #212529;
-        --bs-emphasis-color: #212529;
-        --bs-tertiary-bg: #6c757d;
-        --bs-border-color: #ffffff;
+        --bs-body-color: #000000;
+        --bs-emphasis-color: #000000;
+        --bs-tertiary-bg: #adb5bd;
+        --bs-border-color: #000000;
         --bs-primary: #495057;
         --bs-primary-rgb: 73, 80, 87;
     }

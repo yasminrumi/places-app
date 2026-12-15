@@ -38,7 +38,7 @@ export const translations = {
         deleteConfirm: (name: string) => `"${name}" löschen?`,
     },
     en: {
-        appTitle: '📍 Places',
+        appTitle: 'Places',
         username: 'Username',
         add: '+ Add',
         register: 'Register',

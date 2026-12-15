@@ -111,6 +111,8 @@ const App = () => {
         setForm({ title: t.editPlace, initial: place, placeId: place.ID });
     };
 
+    const pin = theme === 'dark' ? '🖈' : theme === 'green' ? '📌':'📍';
+
     const savePlace = async (input: PlaceInput) => {
         if (!user || !form) {
             return;
@@ -164,7 +166,7 @@ const App = () => {
         <div className="app">
             <Navbar className="app-navbar">
                 <Container fluid>
-                    <Navbar.Brand>{t.appTitle}</Navbar.Brand>
+                    <Navbar.Brand>{pin + ' '+t.appTitle}</Navbar.Brand>
                     <select
                         aria-label="Select language"
                         className="form-select form-select-sm w-auto"
